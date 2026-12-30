@@ -429,7 +429,7 @@ export default function Home() {
 
         const nextHeadlines = data.items
           .map((item) => ({
-            title: (item.title || "").replace(/\\s+/g, " ").trim(),
+            title: (item.title || "").replace(/\s+/g, " ").trim(),
             url: (item.link || "").trim(),
             source: (item.author || item.creator || "Technology News").trim(),
             publishedAt:
@@ -440,7 +440,7 @@ export default function Home() {
           .filter(
             (item, index, all) =>
               item.title.length > 8 &&
-              /^https?:\\/\\//i.test(item.url) &&
+              /^https?:\/\//i.test(item.url) &&
               all.findIndex((other) => other.url === item.url) === index
           )
           .slice(0, 10);
