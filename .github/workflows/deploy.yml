@@ -30,6 +30,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify contact form configuration
+        run: |
+          if [ -z "$NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY" ]; then
+            echo "::error::WEB3FORMS_ACCESS_KEY is missing. Add it under Settings > Secrets and variables > Actions, then rerun this workflow."
+            exit 1
+          fi
+          echo "Web3Forms access key is present."
+
       - name: Build static website
         run: npm run build
         env:
