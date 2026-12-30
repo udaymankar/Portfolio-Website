@@ -271,7 +271,7 @@ const certifications = [
   {
     title: "Software Testing",
     org: "Cyber Success, Pune",
-    url: "https://drive.google.com/file/d/1z26rTh--gvQ9tDYj6Ikj0qTNGXKm4qpo/view",
+    url: "https://drive.google.com/file/d/1ArSOEeESVQoNJhDkLqKSgmErQ9ZDj0gr/view?usp=drivesdk",
   },
   {
     title: "Campus Ambassador Certification",
