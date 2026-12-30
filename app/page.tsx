@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, type Variants, useInView } from "framer-motion";
 import Lenis from "lenis";
 import { ArrowUp, ArrowUpRight, Download, Eye, Mail, MapPin, Menu, X } from "lucide-react";
@@ -316,21 +316,11 @@ function TechTag({ label }: { label: string }) {
   return <span className="tech-tag">{label}</span>;
 }
 
-type TechHeadline = {
-  title: string;
-  url: string;
-  source: string;
-  publishedAt: string | null;
-};
-
 /* --- Page ------------------------------------------------------------- */
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [identityVisible, setIdentityVisible] = useState(true);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [headlines, setHeadlines] = useState<TechHeadline[]>([]);
-  const [newsLoaded, setNewsLoaded] = useState(false);
-  const lastScrollY = useRef(0);
   const [edition, setEdition] = useState("");
 
   // Smooth, momentum-based scrolling across the page. Respect reduced-motion preferences.
@@ -367,34 +357,10 @@ export default function Home() {
       // Switch the contents of the reserved strip, never its height.
       setIdentityVisible(currentY < 48);
       setShowBackToTop(currentY > 320);
-      lastScrollY.current = currentY;
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const refreshHeadlines = async () => {
-      try {
-        const response = await fetch("/api/tech-news", { cache: "no-store" });
-        if (!response.ok) throw new Error("Could not load technology news");
-        const data = (await response.json()) as { headlines?: TechHeadline[] };
-        if (!cancelled) setHeadlines(Array.isArray(data.headlines) ? data.headlines : []);
-      } catch {
-        if (!cancelled) setHeadlines([]);
-      } finally {
-        if (!cancelled) setNewsLoaded(true);
-      }
-    };
-    refreshHeadlines();
-    // Refresh live headlines every 6 hours; the server also caches feeds for this interval.
-    const refreshTimer = window.setInterval(refreshHeadlines, 6 * 60 * 60 * 1000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(refreshTimer);
-    };
   }, []);
 
   useEffect(() => {
@@ -563,41 +529,15 @@ export default function Home() {
 
             <div
               className="publication-news-ticker"
-              role="region"
-              aria-label="Latest technology news"
               aria-hidden={identityVisible}
             >
-              <span className="publication-news-label">TECH BRIEF</span>
+              <span className="publication-news-label">PORTFOLIO</span>
               <div className="publication-marquee">
-                {headlines.length > 0 ? (
-                  <div className="publication-marquee__track">
-                    {[0, 1].map((copy) => (
-                      <div className="publication-marquee__group" key={copy} aria-hidden={copy === 1}>
-                        {headlines.map((headline, index) => (
-                          <Fragment key={`${copy}-${headline.url}`}>
-                            <a
-                              className="publication-marquee__item"
-                              href={headline.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              tabIndex={identityVisible || copy === 1 ? -1 : 0}
-                            >
-                              <span className="publication-headline-source">{headline.source}</span>
-                              <span>{headline.title}</span>
-                            </a>
-                            <span className="publication-news-diamond" aria-hidden="true">◆</span>
-                          </Fragment>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="publication-news-status">
-                    {newsLoaded ? "Technology headlines temporarily unavailable" : "Loading latest technology headlines…"}
-                  </span>
-                )}
+                <span className="publication-news-status">
+                  SOFTWARE DEVELOPMENT · QUALITY ASSURANCE · JAVA · TEST AUTOMATION
+                </span>
               </div>
-            </div>
+            </div>>
           </div>
         </div>
 
