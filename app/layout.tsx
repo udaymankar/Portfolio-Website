@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const siteUrl = "https://udaymankar.vercel.app";
+const siteUrl = "https://udaymankar.me";
 
 
 const personJsonLd = {
@@ -11,7 +11,7 @@ const personJsonLd = {
   alternateName: ["Uday Mankar", "UKM"],
   url: siteUrl,
   image: `${siteUrl}/icon.svg`,
-  jobTitle: "Software Testing and QA Automation Enthusiast",
+  jobTitle: "Computer Science Graduate focused on Software Testing and QA Automation",
   description:
     "Computer Science Engineering graduate in Pune, India, focused on software testing, QA automation with Java and Selenium, and web development.",
   address: {
