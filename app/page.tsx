@@ -1282,32 +1282,42 @@ function ContactForm() {
     setState("loading");
     try {
       const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
-      if (!accessKey) {
-        throw new Error("Contact form is not configured. Add NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY to the deployment environment.");
+      if (!accessKey || !accessKey.trim()) {
+        throw new Error("The Web3Forms access key is missing from this build. Check the WEB3FORMS_ACCESS_KEY GitHub Actions secret and redeploy.");
       }
+
+      // Web3Forms accepts multipart form data and this avoids a JSON preflight request.
+      const payload = new FormData();
+      payload.append("access_key", accessKey.trim());
+      payload.append("name", fields.name.trim());
+      payload.append("email", fields.email.trim());
+      payload.append(
+        "subject",
+        fields.subject
+          ? `Portfolio Contact: ${fields.subject}`
+          : `Portfolio message from ${fields.name.trim()}`
+      );
+      payload.append("message", fields.message.trim());
+      payload.append("from_name", "The Uday Times Portfolio");
+
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: accessKey,
-          name: fields.name.trim(),
-          email: fields.email.trim(),
-          subject: fields.subject
-            ? `Portfolio Contact: ${fields.subject}`
-            : `Portfolio message from ${fields.name.trim()}`,
-          message: fields.message.trim(),
-          from_name: "The Uday Times Portfolio",
-        }),
+        headers: { Accept: "application/json" },
+        body: payload,
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && (json as { success?: boolean }).success) {
         setState("success");
         setFields({ name: "", email: "", subject: "", message: "" });
       } else {
-        console.error("Web3Forms submission failed:", json);
+        console.error("Web3Forms submission failed:", {
+          status: res.status,
+          response: json,
+        });
         setState("error");
       }
-    } catch {
+    } catch (error) {
+      console.error("Contact form request failed:", error);
       setState("error");
     }
   };
