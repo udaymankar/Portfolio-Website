@@ -1,15 +1,15 @@
 # Uday Mankar — Portfolio
 
-A responsive, editorial-style portfolio built with Next.js, React, TypeScript, Tailwind CSS, and Framer Motion. The visual direction takes cues from print journalism: confident serif headlines, restrained burgundy accents, clear section hierarchy, and generous whitespace.
+A responsive, editorial-style portfolio built with Next.js, React, TypeScript, Tailwind CSS, and Framer Motion. The project is configured for **static export** and can be hosted on Namecheap shared hosting or any static web host.
 
 ## Features
 
 - Responsive layout with desktop navigation and mobile menu
 - Profile, selected projects, skills, education, certifications, and contact sections
 - Resume download from `public/resume.pdf`
-- Animated section entrances with reduced-motion CSS support
-- Contact form backed by the `/api/contact` route
-- Page metadata for search and social previews
+- Animated section entrances with reduced-motion support
+- Client-side contact form using Web3Forms
+- SEO metadata and social previews
 
 ## Tech stack
 
@@ -28,23 +28,38 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-## Quality checks
+## Build the static website
+
+The repository's `next.config.ts` uses `output: "export"`. Configure the Web3Forms key before building:
 
 ```bash
-npm run lint
+# macOS / Linux
+NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_key npm run build
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY="your_web3forms_key"
 npm run build
 ```
 
-## Contact form configuration
+Next.js generates the deployable static website in the `out/` directory. Upload the **contents** of `out/` to the domain's document root (usually `public_html`) in Namecheap cPanel. Do not upload the source project as the website.
 
-The contact form submits to `app/api/contact/route.ts`. Configure the SMTP environment variables required by that route in your local environment or deployment provider; never commit credentials to Git.
+## Contact form
 
-## Deploy
+The form sends submissions directly to Web3Forms from the browser. The access key is a public client-side key and is embedded at build time through `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`. Set it in the build environment before running `npm run build`. No Next.js API server is required.
 
-This project is configured as a Next.js app and can be deployed to a compatible Next.js hosting provider such as Vercel. Set the required contact-form environment variables in the hosting dashboard before relying on email delivery.
+## Deploy to Namecheap
+
+1. Build the project with the Web3Forms environment variable configured.
+2. Open the generated `out/` folder.
+3. Upload all files and folders inside `out/` to the Namecheap domain's document root, typically `public_html`.
+4. Make sure `index.html` is directly inside that document root.
+5. Enable SSL for the domain in Namecheap and verify the site over HTTPS.
 
 ## Repository
 
-[github.com/udaymankar/Portfolio-Website](https://github.com/udaymankar/Portfolio-Website)
+https://github.com/udaymankar/Portfolio-Website
