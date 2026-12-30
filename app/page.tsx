@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, type Variants, useInView } from "framer-motion";
 import Lenis from "lenis";
 import { ArrowUp, ArrowUpRight, Download, Eye, Mail, MapPin, Menu, X } from "lucide-react";
@@ -316,11 +316,20 @@ function TechTag({ label }: { label: string }) {
   return <span className="tech-tag">{label}</span>;
 }
 
+type TechHeadline = {
+  title: string;
+  url: string;
+  source: string;
+  publishedAt: string | null;
+};
+
 /* --- Page ------------------------------------------------------------- */
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [identityVisible, setIdentityVisible] = useState(true);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [headlines, setHeadlines] = useState<TechHeadline[]>([]);
+  const [newsLoaded, setNewsLoaded] = useState(false);
   const [edition, setEdition] = useState("");
 
   // Smooth, momentum-based scrolling across the page. Respect reduced-motion preferences.
@@ -361,6 +370,112 @@ export default function Home() {
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Fetch technology headlines in the browser so the site remains fully static.
+  // rss2json supports browser requests without an API key (10 items by default).
+  useEffect(() => {
+    let cancelled = false;
+    const cacheKey = "uday-times-tech-news-v1";
+    const cacheDuration = 15 * 60 * 1000;
+    const feedUrl =
+      "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence+OR+software+when:7d&hl=en-IN&gl=IN&ceid=IN:en";
+
+    const loadHeadlines = async () => {
+      try {
+        const cached = window.localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached) as { savedAt?: number; headlines?: TechHeadline[] };
+          if (
+            parsed.savedAt &&
+            Date.now() - parsed.savedAt < cacheDuration &&
+            Array.isArray(parsed.headlines) &&
+            parsed.headlines.length > 0
+          ) {
+            if (!cancelled) {
+              setHeadlines(parsed.headlines);
+              setNewsLoaded(true);
+            }
+            return;
+          }
+        }
+      } catch {
+        // Ignore unavailable or invalid browser cache and fetch fresh headlines.
+      }
+
+      try {
+        const endpoint = new URL("https://api.rss2json.com/v1/api.json");
+        endpoint.searchParams.set("rss_url", feedUrl);
+        const response = await fetch(endpoint.toString(), {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(`News service returned HTTP ${response.status}`);
+
+        const data = (await response.json()) as {
+          status?: string;
+          message?: string;
+          items?: Array<{
+            title?: string;
+            link?: string;
+            pubDate?: string;
+            author?: string;
+            creator?: string;
+          }>;
+        };
+        if (data.status !== "ok" || !Array.isArray(data.items)) {
+          throw new Error(data.message || "The RSS service returned an invalid response");
+        }
+
+        const nextHeadlines = data.items
+          .map((item) => ({
+            title: (item.title || "").replace(/\\s+/g, " ").trim(),
+            url: (item.link || "").trim(),
+            source: (item.author || item.creator || "Technology News").trim(),
+            publishedAt:
+              item.pubDate && !Number.isNaN(Date.parse(item.pubDate))
+                ? new Date(item.pubDate).toISOString()
+                : null,
+          }))
+          .filter(
+            (item, index, all) =>
+              item.title.length > 8 &&
+              /^https?:\\/\\//i.test(item.url) &&
+              all.findIndex((other) => other.url === item.url) === index
+          )
+          .slice(0, 10);
+
+        if (!nextHeadlines.length) throw new Error("No technology headlines were returned");
+        if (!cancelled) {
+          setHeadlines(nextHeadlines);
+          window.localStorage.setItem(
+            cacheKey,
+            JSON.stringify({ savedAt: Date.now(), headlines: nextHeadlines })
+          );
+        }
+      } catch (error) {
+        console.warn("Live technology news is temporarily unavailable:", error);
+        if (!cancelled) {
+          // Keep previously cached headlines visible if the service is temporarily down.
+          try {
+            const cached = window.localStorage.getItem(cacheKey);
+            const parsed = cached ? (JSON.parse(cached) as { headlines?: TechHeadline[] }) : null;
+            if (Array.isArray(parsed?.headlines)) setHeadlines(parsed.headlines);
+          } catch {
+            setHeadlines([]);
+          }
+        }
+      } finally {
+        if (!cancelled) setNewsLoaded(true);
+      }
+    };
+
+    loadHeadlines();
+    const refreshTimer = window.setInterval(loadHeadlines, cacheDuration);
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -529,13 +644,49 @@ export default function Home() {
 
             <div
               className="publication-news-ticker"
+              role="region"
+              aria-label="Latest technology news"
               aria-hidden={identityVisible}
             >
-              <span className="publication-news-label">PORTFOLIO</span>
+              <span className="publication-news-label">TECH BRIEF</span>
               <div className="publication-marquee">
-                <span className="publication-news-status">
-                  SOFTWARE DEVELOPMENT · QUALITY ASSURANCE · JAVA · TEST AUTOMATION
-                </span>
+                {headlines.length > 0 ? (
+                  <div className="publication-marquee__track">
+                    {[0, 1].map((copy) => (
+                      <div
+                        className="publication-marquee__group"
+                        key={copy}
+                        aria-hidden={copy === 1}
+                      >
+                        {headlines.map((headline) => (
+                          <Fragment key={`${copy}-${headline.url}`}>
+                            <a
+                              className="publication-marquee__item"
+                              href={headline.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              tabIndex={identityVisible || copy === 1 ? -1 : 0}
+                            >
+                              <span className="publication-headline-source">
+                                {headline.source}
+                              </span>
+                              <span>{headline.title}</span>
+                            </a>
+                            <span className="publication-news-diamond" aria-hidden="true">
+                              ◆
+                            </span>
+                          </Fragment>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="publication-news-status">
+                    {newsLoaded
+                      ? "Technology headlines temporarily unavailable"
+                      : "Loading latest technology headlines…"}
+                  </span>
+                )}
               </div>
             </div>
           </div>
