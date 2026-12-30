@@ -537,7 +537,7 @@ export default function Home() {
                   SOFTWARE DEVELOPMENT · QUALITY ASSURANCE · JAVA · TEST AUTOMATION
                 </span>
               </div>
-            </div>>
+            </div>
           </div>
         </div>
 
