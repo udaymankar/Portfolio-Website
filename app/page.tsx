@@ -269,7 +269,7 @@ const certifications = [
     url: "https://drive.google.com/file/d/1BO2-6OsD0NeeaNkfHvWtukjQoSE3bPqu/view?usp=sharing",
   },
   {
-    title: "Software Testing",
+    title: "Fullstack Software Testing",
     org: "Cyber Success, Pune",
     url: "https://drive.google.com/file/d/1ArSOEeESVQoNJhDkLqKSgmErQ9ZDj0gr/view?usp=drivesdk",
   },
