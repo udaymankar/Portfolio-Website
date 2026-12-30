@@ -37,6 +37,8 @@ jobs:
             exit 1
           fi
           echo "Web3Forms access key is present."
+        env:
+          NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.WEB3FORMS_ACCESS_KEY }}
 
       - name: Build static website
         run: npm run build
